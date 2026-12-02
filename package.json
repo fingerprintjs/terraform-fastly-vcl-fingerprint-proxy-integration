@@ -5,7 +5,6 @@
   "scripts": {
     "test": "echo \"there are no tests planned\"",
     "test:dts": "echo \"there are no typechecks planned\"",
-    "build": "bash ./scripts/preparePackage.sh",
     "changeset:publish": "changeset publish",
     "changeset:version": "changeset version"
   },
@@ -13,5 +12,6 @@
   "devDependencies": {
     "@changesets/cli": "^2.30.0",
     "@fingerprintjs/changesets-changelog-format": "^0.2.0"
-  }
+  },
+  "packageManager": "pnpm@9.15.9"
 }
