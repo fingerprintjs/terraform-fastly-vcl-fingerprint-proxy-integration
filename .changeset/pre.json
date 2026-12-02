@@ -4,5 +4,11 @@
   "initialVersions": {
     "terraform-fastly-vcl-fingerprint-proxy-integration": "2.0.0"
   },
-  "changesets": []
+  "changesets": [
+    "caller-provider",
+    "force-destroy-variable",
+    "github-token",
+    "http-asset-download",
+    "outputs"
+  ]
 }
