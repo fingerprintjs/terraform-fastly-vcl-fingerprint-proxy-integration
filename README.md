@@ -91,7 +91,7 @@ You can see the full list of the Terraform module's variables below:
 | `custom_vcl`                     | Your own VCL template, for example `{ content = file("custom.vcl") }`. When set, the module doesn't download the official template                                                            | Optional | `null`                                         |
 | `github_token`                   | Optional GitHub token for listing the VCL template releases, so plans don't hit the limit of 60 requests per hour per IP. Needs no scopes                                                     | Optional | `"ghp_..."`                                    |
 | `manage_fastly_dictionary_items` | Manage Fastly Dictionary items via terraform, see [Fastly documentation](https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1) | Optional | `false`                                        |
-| `force_destroy`                  | Let Terraform delete the Fastly service and its dictionary items. Set to `false` to make `terraform destroy` fail without deleting anything                                                   | Optional | `true`                                         |
+| `force_destroy`                  | Let Terraform delete the Fastly service and its dictionary items. Set to `false` to make `terraform destroy` fail without deleting anything. Doesn't apply when you delete the module block, see [Removing the integration](#removing-the-integration) | Optional | `true`                                         |
 
 The module has these outputs:
 

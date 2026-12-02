@@ -106,7 +106,7 @@ variable "force_destroy" {
   type        = bool
   default     = true
   nullable    = false
-  description = "Let Terraform delete the Fastly service and its dictionary items, for example on terraform destroy. Set to false to make the destroy fail without deleting anything"
+  description = "Let Terraform delete the Fastly service and its dictionary items, for example on terraform destroy. Set to false to make the destroy fail without deleting anything. This doesn't apply when the module block is deleted, see \"Removing the integration\" in the README"
 }
 
 variable "integration_name" {
