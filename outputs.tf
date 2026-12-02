@@ -1,0 +1,34 @@
+output "service_id" {
+  description = "ID of the Fastly CDN service"
+  value       = fastly_service_vcl.fingerprint_integration.id
+}
+
+output "service_name" {
+  description = "Name of the Fastly CDN service"
+  value       = fastly_service_vcl.fingerprint_integration.name
+}
+
+output "active_version" {
+  description = "Active version of the Fastly CDN service"
+  value       = fastly_service_vcl.fingerprint_integration.active_version
+}
+
+output "dictionary_id" {
+  description = "ID of the Fastly dictionary that holds the integration config"
+  value       = local.selected_dictionary.dictionary_id
+}
+
+output "vcl_version" {
+  description = "Release tag of the downloaded VCL template, for example v2.1.2. Null when custom_vcl is set"
+  value       = local.use_custom_vcl ? null : module.vcl_asset[0].version
+}
+
+output "integration_domain" {
+  description = "Domain of the integration, read from the service"
+  value       = local.service_domain
+}
+
+output "integration_url" {
+  description = "Integration URL for the JavaScript agent `endpoints` option. Add `?region=REGION` to it, for example `?region=eu`"
+  value       = "https://${local.service_domain}/${var.integration_path}"
+}

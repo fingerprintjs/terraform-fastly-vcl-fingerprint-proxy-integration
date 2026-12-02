@@ -1,10 +1,10 @@
 variable "integration_domain" {
-  type = string
+  type     = string
   nullable = false
 }
 
 variable "main_host" {
-  type = string
+  type     = string
   nullable = false
 }
 
@@ -19,18 +19,35 @@ variable "asset_repository_name" {
 }
 
 variable "vcl_asset_name" {
-  type    = string
-  default = "fingerprint-pro-fastly-vcl-integration.vcl"
+  type     = string
+  default  = "fingerprint-pro-fastly-vcl-integration.vcl"
   nullable = false
 }
 
 variable "asset_version" {
-  type    = string
-  default = "latest"
+  type        = string
+  default     = "latest"
+  nullable    = false
+  description = "\"latest\" for the newest v2.x.y release of the VCL template, or a release tag to pin, for example \"v2.1.2\""
+}
+
+variable "github_token" {
+  type        = string
+  default     = null
+  sensitive   = true
+  description = "Optional GitHub token for listing the VCL template releases, to avoid the limit of 60 requests per hour per IP. Needs no scopes"
+}
+
+variable "custom_vcl" {
+  type = object({
+    content = string
+  })
+  default     = null
+  description = "Your own VCL template, for example { content = file(\"custom.vcl\") }. When set, the official template isn't downloaded"
 }
 
 variable "integration_path" {
-  type = string
+  type     = string
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\-])+$", var.integration_path))
@@ -59,9 +76,9 @@ variable "get_result_path" {
 }
 
 variable "proxy_secret" {
-  type = string
+  type      = string
   sensitive = true
-  nullable = false
+  nullable  = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\-])+$", var.proxy_secret))
     error_message = "value should only consist of alphanumeric values and dashes"
@@ -69,8 +86,8 @@ variable "proxy_secret" {
 }
 
 variable "dictionary_name" {
-  type = string
-  default = "fingerprint_config"
+  type     = string
+  default  = "fingerprint_config"
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_])+$", var.dictionary_name))
@@ -79,23 +96,25 @@ variable "dictionary_name" {
 }
 
 variable "manage_fastly_dictionary_items" {
-  type = bool
-  default = false
-  nullable = false
+  type        = bool
+  default     = false
+  nullable    = false
   description = "Manage Fastly Dictionary items via terraform, see link: https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1"
 }
 
+variable "force_destroy" {
+  type        = bool
+  default     = true
+  nullable    = false
+  description = "Let Terraform delete the Fastly service and its dictionary items, for example on terraform destroy. Set to false to make the destroy fail without deleting anything. This doesn't apply when the module block is deleted, see \"Removing the integration\" in the README"
+}
+
 variable "integration_name" {
-  type = string
-  default = "fingerprint-fastly-vcl-proxy-integration"
+  type     = string
+  default  = "fingerprint-fastly-vcl-proxy-integration"
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_\\-])+$", var.integration_name))
     error_message = "value should only consist of alphanumeric values and underscores"
   }
-}
-
-variable "download_asset" {
-  type = bool
-  default = true
 }
