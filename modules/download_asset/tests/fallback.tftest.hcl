@@ -113,6 +113,29 @@ run "fails_without_stable_tags" {
   expect_failures = [output.content]
 }
 
+run "skips_tags_with_leading_zeros" {
+  command = plan
+  override_data {
+    target = data.http.tags[0]
+    values = {
+      status_code   = 200
+      response_body = "[{\"ref\":\"refs/tags/v2.1.0\"},{\"ref\":\"refs/tags/v2.01.0\"},{\"ref\":\"refs/tags/v2.1.00\"}]"
+    }
+  }
+  assert {
+    condition     = jsonencode(local.stable_tags) == jsonencode(["v2.1.0"])
+    error_message = "got ${jsonencode(local.stable_tags)}"
+  }
+}
+
+run "pinned_version_with_leading_zero_rejected" {
+  command = plan
+  variables {
+    asset_version = "v2.01.0"
+  }
+  expect_failures = [data.http.asset[0]]
+}
+
 run "github_token_is_sent_to_the_tags_api" {
   command = plan
   variables {

@@ -12,8 +12,8 @@ terraform {
 locals {
   supported_major_version = 2
   repository              = "${var.asset_repository_organization_name}/${var.asset_repository_name}"
-  # Stable v2.x.y tags only, so pre-releases are skipped
-  tag_pattern = "^v${local.supported_major_version}\\.(\\d+)\\.(\\d+)$"
+  # Stable v2.x.y tags only, so pre-releases and leading zeros are skipped
+  tag_pattern = "^v${local.supported_major_version}\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
 
   stable_tags = var.asset_version == "latest" ? [
     for ref in jsondecode(data.http.tags[0].response_body) : trimprefix(ref.ref, "refs/tags/")
