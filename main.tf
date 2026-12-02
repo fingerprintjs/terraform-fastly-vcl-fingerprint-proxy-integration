@@ -11,6 +11,8 @@ terraform {
 
 locals {
   use_custom_vcl = var.custom_vcl != null
+  # Read from the service, so outputs built from it wait for the service
+  service_domain = one(fastly_service_vcl.fingerprint_integration.domain).name
   selected_dictionary = {
     for d in fastly_service_vcl.fingerprint_integration.dictionary : d.name => d
     }[

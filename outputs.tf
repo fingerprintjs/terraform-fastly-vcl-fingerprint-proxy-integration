@@ -25,10 +25,10 @@ output "vcl_version" {
 
 output "integration_domain" {
   description = "Domain of the integration, read from the service"
-  value       = one(fastly_service_vcl.fingerprint_integration.domain).name
+  value       = local.service_domain
 }
 
 output "integration_url" {
   description = "Integration URL for the JavaScript agent `endpoints` option. Add `?region=REGION` to it, for example `?region=eu`"
-  value       = "https://${var.integration_domain}/${var.integration_path}"
+  value       = "https://${local.service_domain}/${var.integration_path}"
 }
