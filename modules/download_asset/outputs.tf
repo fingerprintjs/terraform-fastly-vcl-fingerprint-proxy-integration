@@ -3,7 +3,7 @@ output "content" {
   value       = data.http.asset[local.selected_index].response_body
 
   precondition {
-    condition     = var.asset_version != "latest" || length(local.sorted_tags) > 0
+    condition     = !local.use_latest || length(local.sorted_tags) > 0
     error_message = "${local.repository} has no stable v${local.supported_major_version}.x.y release."
   }
   precondition {

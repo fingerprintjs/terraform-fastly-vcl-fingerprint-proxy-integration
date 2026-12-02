@@ -20,7 +20,7 @@ output "dictionary_id" {
 
 output "vcl_version" {
   description = "Release tag of the downloaded VCL template, for example v2.1.2. Null when custom_vcl is set"
-  value       = var.custom_vcl == null ? module.vcl_asset[0].version : null
+  value       = local.use_custom_vcl ? null : module.vcl_asset[0].version
 }
 
 output "integration_domain" {

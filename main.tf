@@ -10,6 +10,7 @@ terraform {
 }
 
 locals {
+  use_custom_vcl = var.custom_vcl != null
   selected_dictionary = {
     for d in fastly_service_vcl.fingerprint_integration.dictionary : d.name => d
     }[
@@ -18,7 +19,7 @@ locals {
 }
 
 module "vcl_asset" {
-  count                              = var.custom_vcl == null ? 1 : 0
+  count                              = local.use_custom_vcl ? 0 : 1
   source                             = "./modules/download_asset"
   asset_repository_name              = var.asset_repository_name
   asset_repository_organization_name = var.asset_repository_organization_name
@@ -46,7 +47,7 @@ resource "fastly_service_vcl" "fingerprint_integration" {
 
   vcl {
     name    = var.vcl_asset_name
-    content = var.custom_vcl != null ? var.custom_vcl.content : module.vcl_asset[0].content
+    content = local.use_custom_vcl ? var.custom_vcl.content : module.vcl_asset[0].content
     main    = true
   }
 
