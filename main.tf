@@ -69,7 +69,8 @@ resource "fastly_service_dictionary_items" "fingerprint_integration_dictionary_i
 
 # Terraform deletes the dictionary items before the service. With force_destroy = false, Fastly then refuses to
 # delete the active service, which would leave it running without its config. This guard is deleted first and
-# fails instead, so nothing is deleted.
+# fails instead, so nothing is deleted. It doesn't run when the module block is deleted, see "Removing the integration"
+# in the README.
 resource "terraform_data" "destroy_guard" {
   input = var.force_destroy
 

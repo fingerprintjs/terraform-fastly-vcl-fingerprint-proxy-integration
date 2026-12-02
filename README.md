@@ -162,6 +162,29 @@ The plan destroys `module.fingerprint_fastly_vcl_integration.module.vcl_asset[0]
 It also creates `module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard`, which only runs on `terraform destroy`.
 v2 of the module downloaded the VCL template only once, so the plan may also update the VCL in your Fastly service to the newest v2.x.y release.
 
+## Removing the integration
+
+Run `terraform destroy` to delete the Fastly service and its dictionary items. With `force_destroy = false`, the destroy fails and nothing is deleted.
+
+If you change `force_destroy` to `true`, run `terraform apply` once before `terraform destroy`.
+
+Don't delete the module block while `force_destroy = false`. Terraform skips the destroy guard in that case and deletes the dictionary items, but Fastly keeps the service. Replace the module block with a `removed` block instead (Terraform 1.9.5+):
+
+```hcl
+removed {
+  from = module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard
+
+  lifecycle {
+    destroy = true
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = self.input ? "exit 0" : "exit 1"
+  }
+}
+```
+
 ## More resources
 
 - [Documentation](https://dev.fingerprint.com/docs/fastly-vcl-proxy-integration)
