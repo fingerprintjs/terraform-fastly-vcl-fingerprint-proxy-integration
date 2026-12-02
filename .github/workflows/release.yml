@@ -16,8 +16,6 @@ jobs:
       publish-command: pnpm changeset:publish
       language: node
       language-version: 24
-      prepare-command: bash ./scripts/preparePackage.sh
-      github-release-files: 'package.zip'
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
       RUNNER_APP_PRIVATE_KEY: ${{ secrets.RUNNER_APP_PRIVATE_KEY }}
