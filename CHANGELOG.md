@@ -1,3 +1,16 @@
+## 3.0.0-rc.0
+
+### Major Changes
+
+- The module no longer configures the `fastly` provider, so it can be used with `count`, `for_each` and `depends_on`. Configure `provider "fastly"` in your own configuration and remove `fastly_api_token` from the module block. ([15247c7](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/15247c7bb960bd200f019e96e78544d643960f47))
+- The module now downloads the VCL template with the `hashicorp/http` provider, so `terraform apply` picks up new template releases. It only uses v2.x.y releases of the template, so a future v3 template is never applied by this major version. `asset_version` accepts `"latest"` or a v2.x.y tag. Replace `download_asset = false` with the new `custom_vcl` variable. The `terraform apply -target` step and the `integrations/github` provider are no longer needed. ([7380b36](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/7380b36141eecbbf44a73688f8d8678f8e5f0a1c))
+
+### Minor Changes
+
+- Add the `force_destroy` variable. It defaults to `true`, the value the module used before. Set it to `false` to make `terraform destroy` fail before it deletes anything, so the service keeps running with its dictionary items. This doesn't apply when the module block is deleted, see "Removing the integration" in the README. ([c589883](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/c5898833ec75d8ca6cfb3ec80d0910ffdf43b45a))
+- Add the optional `github_token` variable. The module sends it when it lists the VCL template releases, so plans don't hit GitHub's limit of 60 unauthenticated requests per hour per IP. ([d4afe7d](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/d4afe7d4765f15778bbbeb1ee6caa0a8d9491e58))
+- Add module outputs: `service_id`, `service_name`, `active_version`, `dictionary_id`, `vcl_version`, `integration_domain` and `integration_url`. Add an example that deploys several integrations with `for_each`. ([78a88e5](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/78a88e5464409b82c5da0745977078ec8b657cfc))
+
 ## 2.0.0
 
 ### Major Changes
