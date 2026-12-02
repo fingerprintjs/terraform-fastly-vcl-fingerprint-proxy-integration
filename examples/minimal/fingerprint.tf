@@ -1,7 +1,7 @@
 module "fingerprint_fastly_vcl_integration" {
-  source = "../.."
+  source             = "../.."
   integration_domain = var.integration_domain
-  integration_path = var.integration_path
-  main_host = var.main_host
-  proxy_secret = var.proxy_secret
+  integration_path   = var.integration_path
+  main_host          = var.main_host
+  proxy_secret       = var.proxy_secret
 }

@@ -12,8 +12,8 @@ terraform {
 locals {
   selected_dictionary = {
     for d in fastly_service_vcl.fingerprint_integration.dictionary : d.name => d
-  }[
-  var.dictionary_name
+    }[
+    var.dictionary_name
   ]
 }
 
@@ -45,9 +45,9 @@ resource "fastly_service_vcl" "fingerprint_integration" {
   }
 
   vcl {
-    name = var.vcl_asset_name
+    name    = var.vcl_asset_name
     content = var.custom_vcl != null ? var.custom_vcl.content : module.vcl_asset[0].content
-    main = true
+    main    = true
   }
 
   force_destroy = var.force_destroy
@@ -56,7 +56,7 @@ resource "fastly_service_vcl" "fingerprint_integration" {
 resource "fastly_service_dictionary_items" "fingerprint_integration_dictionary_items" {
   service_id    = fastly_service_vcl.fingerprint_integration.id
   dictionary_id = local.selected_dictionary.dictionary_id
-  manage_items = var.manage_fastly_dictionary_items
+  manage_items  = var.manage_fastly_dictionary_items
   items = {
     for k, v in {
       PROXY_SECRET               = var.proxy_secret

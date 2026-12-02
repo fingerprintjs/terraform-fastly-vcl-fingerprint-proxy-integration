@@ -1,10 +1,10 @@
 variable "integration_domain" {
-  type = string
+  type     = string
   nullable = false
 }
 
 variable "main_host" {
-  type = string
+  type     = string
   nullable = false
 }
 
@@ -19,8 +19,8 @@ variable "asset_repository_name" {
 }
 
 variable "vcl_asset_name" {
-  type    = string
-  default = "fingerprint-pro-fastly-vcl-integration.vcl"
+  type     = string
+  default  = "fingerprint-pro-fastly-vcl-integration.vcl"
   nullable = false
 }
 
@@ -47,7 +47,7 @@ variable "custom_vcl" {
 }
 
 variable "integration_path" {
-  type = string
+  type     = string
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\-])+$", var.integration_path))
@@ -76,9 +76,9 @@ variable "get_result_path" {
 }
 
 variable "proxy_secret" {
-  type = string
+  type      = string
   sensitive = true
-  nullable = false
+  nullable  = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\-])+$", var.proxy_secret))
     error_message = "value should only consist of alphanumeric values and dashes"
@@ -86,8 +86,8 @@ variable "proxy_secret" {
 }
 
 variable "dictionary_name" {
-  type = string
-  default = "fingerprint_config"
+  type     = string
+  default  = "fingerprint_config"
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_])+$", var.dictionary_name))
@@ -96,9 +96,9 @@ variable "dictionary_name" {
 }
 
 variable "manage_fastly_dictionary_items" {
-  type = bool
-  default = false
-  nullable = false
+  type        = bool
+  default     = false
+  nullable    = false
   description = "Manage Fastly Dictionary items via terraform, see link: https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1"
 }
 
@@ -110,8 +110,8 @@ variable "force_destroy" {
 }
 
 variable "integration_name" {
-  type = string
-  default = "fingerprint-fastly-vcl-proxy-integration"
+  type     = string
+  default  = "fingerprint-fastly-vcl-proxy-integration"
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_\\-])+$", var.integration_name))

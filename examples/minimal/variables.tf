@@ -1,24 +1,24 @@
 variable "proxy_secret" {
   description = "Your Fingerprint proxy secret"
-  type = string
+  type        = string
 }
 
 variable "fastly_api_token" {
   description = "Your Fastly API token"
-  type = string
+  type        = string
 }
 
 variable "integration_path" {
   description = "Path prefix for the proxied requests"
-  type = string
+  type        = string
 }
 
 variable "integration_domain" {
   description = "Domain used for your proxy integration"
-  type = string
+  type        = string
 }
 
 variable "main_host" {
   description = "Your origin server domain"
-  type = string
+  type        = string
 }
