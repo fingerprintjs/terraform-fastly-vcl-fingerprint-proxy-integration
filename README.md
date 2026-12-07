@@ -24,9 +24,9 @@ Fingerprint Fastly VCL Integration is responsible for
 - Proxying download requests of the latest Fingerprint JS Agent between your site and Fingerprint CDN.
 - Proxying identification requests and responses between your site and Fingerprint's APIs.
 
-This [improves](https://dev.fingerprint.com/docs/fastly-vcl-proxy-integration#the-benefits-of-using-the-fastly-vcl-proxy-integration) both accuracy and reliability of visitor identification and bot detection on your site.
+This [improves](https://docs.fingerprint.com/docs/fastly-vcl-proxy-integration#the-benefits-of-using-the-fastly-vcl-proxy-integration) both accuracy and reliability of visitor identification and bot detection on your site.
 
-You can install the Fastly VCL proxy integration [manually](https://dev.fingerprint.com/docs/deploy-fastly-vcl-manually) or as [a Terraform module](https://registry.terraform.io/modules/fingerprintjs/vcl-fingerprint-proxy-integration/fastly/latest) included in this repository. For more details, see the [full documentation](https://dev.fingerprint.com/docs/fastly-vcl-proxy-integration).
+You can install the Fastly VCL proxy integration [manually](https://docs.fingerprint.com/docs/deploy-fastly-vcl-manually) or as [a Terraform module](https://registry.terraform.io/modules/fingerprintjs/vcl-fingerprint-proxy-integration/fastly/latest) included in this repository. For more details, see the [full documentation](https://docs.fingerprint.com/docs/fastly-vcl-proxy-integration).
 
 
 ## Requirements
@@ -36,7 +36,7 @@ You can install the Fastly VCL proxy integration [manually](https://dev.fingerpr
 - [Fastly API Token](https://manage.fastly.com/account/tokens)
 
 > [!IMPORTANT]  
-> The Fastly VCL Proxy Integration is exclusively supported for customers on the Enterprise Plan. Other customers are encouraged to use [Custom subdomain setup](https://dev.fingerprint.com/docs/custom-subdomain-setup) or [Cloudflare Proxy Integration](https://dev.fingerprint.com/docs/cloudflare-integration).
+> The Fastly VCL Proxy Integration is exclusively supported for customers on the Enterprise Plan. Other customers are encouraged to use [Custom subdomain setup](https://docs.fingerprint.com/docs/custom-subdomain-setup) or [Cloudflare Proxy Integration](https://docs.fingerprint.com/docs/cloudflare-integration).
 
 > [!WARNING]  
 > The underlying data contract in the identification logic can change to keep up with browser updates. Using the Fastly VCL Proxy Integration might require occasional manual updates on your side. Ignoring these updates will lead to lower accuracy or service disruption.
@@ -74,6 +74,10 @@ module "fingerprint_fastly_vcl_integration" {
 }
 ```
 
+* Keep the proxy secret out of version control, for example with a variable marked `sensitive = true`. It's also stored in Terraform state, and anyone with read access to the Fastly service can read it in the dictionary.
+* `main_host` is your origin server. Requests to the integration domain outside `integration_path` go there over HTTPS on port 443, so it needs a certificate for that name.
+* If your Fingerprint workspace is in the EU or AP region, add `?region=eu` or `?region=ap` to `integration_url` in the JavaScript agent `endpoints` option. Without it, the proxy sends requests to the US API, they get rejected, and the agent quietly falls back to calling Fingerprint directly.
+
 You can see the full list of the Terraform module's variables below:
 
 | Variable                         | Description                                                                                                                                                                                   | Required | Example                                        |
@@ -81,7 +85,7 @@ You can see the full list of the Terraform module's variables below:
 | `proxy_secret`                   | Your Fingerprint proxy secret                                                                                                                                                                 | Required | `"9h7jk2s1"`                                   |
 | `integration_path`               | Path prefix for proxy requests                                                                                                                                                                | Required | `"kyfy7t0a"`                                   |
 | `integration_domain`             | Domain used for the proxy integration                                                                                                                                                         | Required | `"metrics.yourwebsite.com"`                    |
-| `main_host`                      | Your origin server domain                                                                                                                                                                     | Required | `"yourwebsite.com"`                            |
+| `main_host`                      | Your origin server domain. It must serve HTTPS on port 443 with a certificate for this name                                                                                                   | Required | `"yourwebsite.com"`                            |
 | `agent_script_download_path`     | Path for serving the JavaScript agent (API v3 Only)                                                                                                                                           | Optional | `"cc7bu2o8"`                                   |
 | `get_result_path`                | Path for identification requests (API v3 Only)                                                                                                                                                | Optional | `"sy5k3279"`                                   |
 | `dictionary_name`                | Name of the Fastly Dictionary for config values                                                                                                                                               | Optional | `"fingerprint_config"`                         |
@@ -89,8 +93,8 @@ You can see the full list of the Terraform module's variables below:
 | `vcl_asset_name`                 | Name of the VCL asset in the GitHub release, also used as the VCL name in the Fastly service                                                                                                  | Optional | `"fingerprint-pro-fastly-vcl-integration.vcl"` |
 | `asset_version`                  | `"latest"` for the newest v2.x.y release of the VCL template, or a v2 release tag to pin                                                                                                      | Optional | `"v2.1.2"`                                     |
 | `custom_vcl`                     | Your own VCL template, for example `{ content = file("custom.vcl") }`. When set, the module doesn't download the official template                                                            | Optional | `null`                                         |
-| `github_token`                   | Optional GitHub token for listing the VCL template releases, so plans don't hit the limit of 60 requests per hour per IP. Needs no scopes                                                     | Optional | `"ghp_..."`                                    |
-| `manage_fastly_dictionary_items` | Manage Fastly Dictionary items via terraform, see [Fastly documentation](https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1) | Optional | `false`                                        |
+| `github_token`                   | Optional GitHub token for listing the VCL template releases, so plans don't hit the limit of 60 requests per hour per IP. Needs no scopes. Stored in plain text in Terraform state, see [GitHub token](#github-token) | Optional | `"ghp_..."`                                    |
+| `manage_fastly_dictionary_items` | Let Terraform manage the dictionary items, so changes to `proxy_secret`, `integration_path` and the v3 paths are applied. Items added in Fastly are removed on apply. With `false`, Terraform ignores every change after the first apply | Optional | `true`                                        |
 | `force_destroy`                  | Let Terraform delete the Fastly service and its dictionary items. Set to `false` to make `terraform destroy` fail without deleting anything. Doesn't apply when you delete the module block, see [Removing the integration](#removing-the-integration) | Optional | `true`                                         |
 
 The module has these outputs:
@@ -132,6 +136,13 @@ module "fingerprint_fastly_vcl_integration" {
 
 Then run `terraform apply`.
 
+## GitHub token
+
+With `asset_version = "latest"`, every plan lists the VCL template releases through the GitHub API. Without a token, GitHub allows 60 requests per hour per IP address, and CI runners that share IP addresses can hit that limit. The error then says `GitHub returned HTTP 403`. Set `github_token`, or pin `asset_version` to a release tag, which doesn't use the API.
+
+> [!WARNING]
+> The `http` provider keeps request headers in Terraform state, so `github_token` is stored in plain text in your state and in saved plans. Use a token with no scopes, or a fine-grained token with read-only access to public repositories, and don't reuse a token that can do more.
+
 ## Examples
 
 This repository also includes an example Terraform project. Use this example only as a reference, and make sure to follow best practices when provisioning Fastly services:
@@ -147,6 +158,7 @@ To keep your integration up to date, run `terraform apply` regularly:
 * The module never moves to a new major version of the VCL template. That needs a new major version of this module.
 * Keep the module pinned to one major version, for example `version = "~> 3.0"`, so you move to a new major version only when you change the pin.
 * To stay on one release, set `asset_version` to its tag, for example `"v2.1.2"`.
+* Every plan needs access to github.com, also with a pinned `asset_version`. Only `custom_vcl` works without it.
 
 ### Upgrading from v2 to v3
 
@@ -156,11 +168,16 @@ v3 no longer configures the `fastly` provider itself. This lets you use the modu
 2. Remove `fastly_api_token` from the module block.
 3. Remove `download_asset` from the module block if you set it, with any value. If it was `false`, pass your VCL file with `custom_vcl = { content = file("PATH_TO_YOUR_VCL_FILE") }` instead.
 4. If you set `asset_version`, use `"latest"` or a v2.x.y release tag. Other values are rejected.
-5. Run `terraform init -upgrade`, then `terraform plan`.
+5. v3 manages the dictionary items by default (`manage_fastly_dictionary_items = true`). If you changed items in the Fastly web interface, for example to rotate the proxy secret, put the current values in the module block first, or set `manage_fastly_dictionary_items = false` to keep managing them in Fastly. Otherwise the apply writes the module values back and removes items that the module doesn't set.
+6. Run `terraform init -upgrade`, then `terraform plan`.
 
 The plan destroys `module.fingerprint_fastly_vcl_integration.module.vcl_asset[0].null_resource.download_asset`, which only ran the old download script. It doesn't touch Fastly.
 It also creates `module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard`, which only runs on `terraform destroy`.
 v2 of the module downloaded the VCL template only once, so the plan may also update the VCL in your Fastly service to the newest v2.x.y release.
+The `Main Host` backend is updated in place to connect to `main_host` over HTTPS.
+With `manage_fastly_dictionary_items = true`, the plan shows the dictionary items as updated, but hides their values (`items = (sensitive value)`). It doesn't list the items it removes, so check the dictionary in Fastly before you apply (step 5).
+
+The same steps work for v1.0.x of the module.
 
 ## Removing the integration
 
@@ -168,7 +185,12 @@ Run `terraform destroy` to delete the Fastly service and its dictionary items. W
 
 If you change `force_destroy` to `true`, run `terraform apply` once before `terraform destroy`.
 
-Don't delete the module block while `force_destroy = false`. Terraform skips the destroy guard in that case and deletes the dictionary items, but Fastly keeps the service. Replace the module block with a `removed` block instead (Terraform 1.9.5+):
+Don't delete the module block while `force_destroy = false`. Terraform skips the destroy guard in that case and Fastly keeps the service, but the dictionary items are not safe:
+
+* With `manage_fastly_dictionary_items = true` (the default), Terraform deletes the items, so the service keeps running without its config.
+* With `false`, Terraform only removes the items from its state. If you add the module block back later, the apply fails with `Duplicate dictionary_item` until you import the items.
+
+Replace the module block with a `removed` block instead. It needs Terraform 1.9.5 or later: older versions accept the block but skip the provisioner without an error.
 
 ```hcl
 removed {
@@ -180,14 +202,14 @@ removed {
 
   provisioner "local-exec" {
     when    = destroy
-    command = self.input ? "exit 0" : "exit 1"
+    command = self.input ? "exit 0" : "echo 'force_destroy is false, so the Fastly service and its dictionary items are kept' >&2 && exit 1"
   }
 }
 ```
 
 ## More resources
 
-- [Documentation](https://dev.fingerprint.com/docs/fastly-vcl-proxy-integration)
+- [Documentation](https://docs.fingerprint.com/docs/fastly-vcl-proxy-integration)
 
 ## License
 
