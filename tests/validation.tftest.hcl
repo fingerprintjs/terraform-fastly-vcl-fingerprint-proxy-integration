@@ -1,0 +1,36 @@
+# Offline tests for the module's input checks and defaults. Run with `terraform test` in the repository root (Terraform >= 1.7).
+
+mock_provider "fastly" {
+  mock_resource "fastly_service_vcl" {
+    defaults = {
+      dictionary = [{ name = "fingerprint_config", dictionary_id = "DICTIONARY_ID", force_destroy = false, write_only = false }]
+    }
+  }
+}
+
+override_module {
+  target = module.vcl_asset
+  outputs = {
+    content = "sub vcl_recv { }"
+    version = "v2.1.2"
+  }
+}
+
+variables {
+  integration_domain = "metrics.example.com"
+  integration_path   = "fp-path"
+  main_host          = "origin.example.com"
+  proxy_secret       = "abc123"
+}
+
+run "valid_input_plans" {
+  command = plan
+}
+
+run "main_host_backend_uses_tls" {
+  command = plan
+  assert {
+    condition     = alltrue([for b in fastly_service_vcl.fingerprint_integration.backend : b.use_ssl && b.ssl_cert_hostname == "origin.example.com" && b.ssl_sni_hostname == "origin.example.com" && b.override_host == "origin.example.com"])
+    error_message = "the Main Host backend should use TLS with main_host as Host, SNI and certificate name"
+  }
+}

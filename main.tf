@@ -37,10 +37,15 @@ resource "fastly_service_vcl" "fingerprint_integration" {
     name = var.integration_domain
   }
 
+  # Requests outside integration_path go to your origin over TLS, with the origin's own Host header
   backend {
-    address = var.main_host
-    name    = "Main Host"
-    port    = 443
+    address           = var.main_host
+    name              = "Main Host"
+    port              = 443
+    use_ssl           = true
+    ssl_cert_hostname = var.main_host
+    ssl_sni_hostname  = var.main_host
+    override_host     = var.main_host
   }
 
   dictionary {
