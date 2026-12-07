@@ -1,11 +1,21 @@
 variable "integration_domain" {
-  type     = string
-  nullable = false
+  type        = string
+  nullable    = false
+  description = "Domain used for your proxy integration, for example metrics.yourwebsite.com"
+  validation {
+    condition     = can(regex("^(?i)(\\*\\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.integration_domain))
+    error_message = "integration_domain must be a domain name without a scheme or path, for example \"metrics.yourwebsite.com\"."
+  }
 }
 
 variable "main_host" {
-  type     = string
-  nullable = false
+  type        = string
+  nullable    = false
+  description = "Domain of your origin server. It must serve HTTPS on port 443 with a certificate for this name"
+  validation {
+    condition     = can(regex("^(?i)([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.main_host))
+    error_message = "main_host must be a domain name without a scheme or path, for example \"origin.yourwebsite.com\"."
+  }
 }
 
 variable "asset_repository_organization_name" {
@@ -44,6 +54,10 @@ variable "custom_vcl" {
   })
   default     = null
   description = "Your own VCL template, for example { content = file(\"custom.vcl\") }. When set, the official template isn't downloaded"
+  validation {
+    condition     = var.custom_vcl == null || try(length(trimspace(var.custom_vcl.content)) > 0, false)
+    error_message = "custom_vcl.content is empty."
+  }
 }
 
 variable "integration_path" {
@@ -115,6 +129,6 @@ variable "integration_name" {
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_\\-])+$", var.integration_name))
-    error_message = "value should only consist of alphanumeric values and underscores"
+    error_message = "integration_name should only consist of alphanumeric values, dashes and underscores"
   }
 }

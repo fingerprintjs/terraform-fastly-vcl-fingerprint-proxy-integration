@@ -1,11 +1,13 @@
 variable "proxy_secret" {
   description = "Your Fingerprint proxy secret"
   type        = string
+  sensitive   = true
 }
 
 variable "fastly_api_token" {
   description = "Your Fastly API token"
   type        = string
+  sensitive   = true
 }
 
 variable "integration_path" {

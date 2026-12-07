@@ -84,7 +84,7 @@ resource "terraform_data" "destroy_guard" {
 
   provisioner "local-exec" {
     when    = destroy
-    command = self.input ? "exit 0" : "echo force_destroy is false, so the Fastly service and its dictionary items are kept && exit 1"
+    command = self.input ? "exit 0" : "echo 'force_destroy is false, so the Fastly service and its dictionary items are kept. If you set force_destroy = true, run terraform apply first.' >&2 && exit 1"
   }
 
   depends_on = [fastly_service_dictionary_items.fingerprint_integration_dictionary_items]

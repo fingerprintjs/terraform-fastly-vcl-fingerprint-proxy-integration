@@ -42,3 +42,42 @@ run "dictionary_items_are_managed_by_default" {
     error_message = "manage_items should default to true"
   }
 }
+
+run "main_host_wildcard_is_rejected" {
+  command = plan
+  variables {
+    main_host = "*.example.com"
+  }
+  expect_failures = [var.main_host]
+}
+
+run "main_host_with_scheme_is_rejected" {
+  command = plan
+  variables {
+    main_host = "https://origin.example.com"
+  }
+  expect_failures = [var.main_host]
+}
+
+run "domain_with_scheme_is_rejected" {
+  command = plan
+  variables {
+    integration_domain = "https://metrics.example.com"
+  }
+  expect_failures = [var.integration_domain]
+}
+
+run "empty_custom_vcl_is_rejected" {
+  command = plan
+  variables {
+    custom_vcl = { content = "  " }
+  }
+  expect_failures = [var.custom_vcl]
+}
+
+run "integration_name_accepts_dashes" {
+  command = plan
+  variables {
+    integration_name = "fp-proxy_1"
+  }
+}
