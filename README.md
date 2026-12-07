@@ -74,7 +74,7 @@ module "fingerprint_fastly_vcl_integration" {
 }
 ```
 
-* Keep the proxy secret out of version control, for example with a variable marked `sensitive = true`. It's also stored in Terraform state, and anyone with read access to the Fastly service can read it in the dictionary.
+* Don't write the proxy secret in a file you commit. Pass it through a variable instead, for example a `proxy_secret` variable that you set with the `TF_VAR_proxy_secret` environment variable or in a `.tfvars` file you don't commit. Mark the variable `sensitive = true` so Terraform doesn't show it in its output. The secret is still stored in plain text in Terraform state, and anyone with read access to the Fastly service can read it in the dictionary.
 * `main_host` is your origin server. Requests to the integration domain outside `integration_path` go there over HTTPS on port 443, so it needs a certificate for that name.
 * If your Fingerprint workspace is in the EU or AP region, add `?region=eu` or `?region=ap` to `integration_url` in the JavaScript agent `endpoints` option. Without it, the proxy sends requests to the US API, they get rejected, and the agent quietly falls back to calling Fingerprint directly.
 
@@ -181,9 +181,9 @@ The same steps work for v1.0.x of the module.
 
 ## Removing the integration
 
-Run `terraform destroy` to delete the Fastly service and its dictionary items. With `force_destroy = false`, the destroy fails and nothing is deleted.
+Delete the module block and run `terraform apply`. Terraform deletes the Fastly service and its dictionary items. Keep the `fastly` provider block until the apply is done. If the configuration contains only this integration, `terraform destroy` does the same. Don't run it on a larger configuration: it deletes every resource in it.
 
-If you change `force_destroy` to `true`, run `terraform apply` once before `terraform destroy`.
+This needs `force_destroy = true` (the default). If you change `force_destroy` to `true`, run `terraform apply` once before you delete the module block or run `terraform destroy`. With `force_destroy = false`, `terraform destroy` fails and nothing is deleted.
 
 Don't delete the module block while `force_destroy = false`. Terraform skips the destroy guard in that case and Fastly keeps the service, but the dictionary items are not safe:
 
