@@ -97,9 +97,9 @@ variable "dictionary_name" {
 
 variable "manage_fastly_dictionary_items" {
   type        = bool
-  default     = false
+  default     = true
   nullable    = false
-  description = "Manage Fastly Dictionary items via terraform, see link: https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1"
+  description = "Let Terraform manage the dictionary items, so changes to proxy_secret, integration_path and the v3 paths are applied and items added outside Terraform are removed. With false, Terraform only creates the items and ignores later changes, see https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/service_dictionary_items#manage_items-1"
 }
 
 variable "force_destroy" {

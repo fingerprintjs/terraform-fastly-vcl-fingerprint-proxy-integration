@@ -34,3 +34,11 @@ run "main_host_backend_uses_tls" {
     error_message = "the Main Host backend should use TLS with main_host as Host, SNI and certificate name"
   }
 }
+
+run "dictionary_items_are_managed_by_default" {
+  command = plan
+  assert {
+    condition     = fastly_service_dictionary_items.fingerprint_integration_dictionary_items.manage_items == true
+    error_message = "manage_items should default to true"
+  }
+}
