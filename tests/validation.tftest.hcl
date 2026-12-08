@@ -35,6 +35,18 @@ run "main_host_backend_uses_tls" {
   }
 }
 
+run "main_host_hostname_overrides_tls_and_host" {
+  command = plan
+  variables {
+    main_host          = "internal.example.com"
+    main_host_hostname = "example.com"
+  }
+  assert {
+    condition     = alltrue([for b in fastly_service_vcl.fingerprint_integration.backend : b.address == "internal.example.com" && b.ssl_cert_hostname == "example.com" && b.ssl_sni_hostname == "example.com" && b.override_host == "example.com"])
+    error_message = "main_host_hostname should set the Host, SNI and certificate name, and main_host the address"
+  }
+}
+
 run "dictionary_items_are_managed_by_default" {
   command = plan
   assert {
@@ -80,4 +92,12 @@ run "integration_name_accepts_dashes" {
   variables {
     integration_name = "fp-proxy_1"
   }
+}
+
+run "main_host_hostname_with_scheme_is_rejected" {
+  command = plan
+  variables {
+    main_host_hostname = "https://example.com"
+  }
+  expect_failures = [var.main_host_hostname]
 }

@@ -11,10 +11,20 @@ variable "integration_domain" {
 variable "main_host" {
   type        = string
   nullable    = false
-  description = "Domain of your origin server. It must serve HTTPS on port 443 with a certificate for this name"
+  description = "Domain of your origin server. It must serve HTTPS on port 443 with a certificate for this name, or for main_host_hostname if you set it"
   validation {
     condition     = can(regex("^(?i)([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.main_host))
     error_message = "main_host must be a domain name without a scheme or path, for example \"origin.yourwebsite.com\"."
+  }
+}
+
+variable "main_host_hostname" {
+  type        = string
+  default     = null
+  description = "Hostname your origin expects for its TLS certificate, SNI and Host header, if it isn't main_host. For example, main_host is origin.yourwebsite.com but the origin serves yourwebsite.com. Defaults to main_host"
+  validation {
+    condition     = var.main_host_hostname == null || can(regex("^(?i)([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.main_host_hostname))
+    error_message = "main_host_hostname must be a domain name without a scheme or path, for example \"yourwebsite.com\"."
   }
 }
 

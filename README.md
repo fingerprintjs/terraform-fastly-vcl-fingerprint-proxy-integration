@@ -75,7 +75,7 @@ module "fingerprint_fastly_vcl_integration" {
 ```
 
 * Don't write the proxy secret in a file you commit. Pass it through a variable instead, for example a `proxy_secret` variable that you set with the `TF_VAR_proxy_secret` environment variable or in a `.tfvars` file you don't commit. Mark the variable `sensitive = true` so Terraform doesn't show it in its output. The secret is still stored in plain text in Terraform state, and anyone with read access to the Fastly service can read it in the dictionary.
-* `main_host` is your origin server. Requests to the integration domain outside `integration_path` go there over HTTPS on port 443, so it needs a certificate for that name.
+* `main_host` is your origin server. Requests to the integration domain outside `integration_path` go there over HTTPS on port 443. Fastly sends `main_host` as the Host header and SNI, and expects a certificate for that name. If your origin expects another name, for example `main_host` is `origin.yourwebsite.com` but the origin serves a certificate for `yourwebsite.com`, set `main_host_hostname = "yourwebsite.com"`.
 * If your Fingerprint workspace is in the EU or AP region, add `?region=eu` or `?region=ap` to `integration_url` in the JavaScript agent `endpoints` option. Without it, the proxy sends requests to the US API, they get rejected, and the agent quietly falls back to calling Fingerprint directly.
 
 You can see the full list of the Terraform module's variables below:
@@ -85,7 +85,8 @@ You can see the full list of the Terraform module's variables below:
 | `proxy_secret`                   | Your Fingerprint proxy secret                                                                                                                                                                 | Required | `"9h7jk2s1"`                                   |
 | `integration_path`               | Path prefix for proxy requests                                                                                                                                                                | Required | `"kyfy7t0a"`                                   |
 | `integration_domain`             | Domain used for the proxy integration                                                                                                                                                         | Required | `"metrics.yourwebsite.com"`                    |
-| `main_host`                      | Your origin server domain. It must serve HTTPS on port 443 with a certificate for this name                                                                                                   | Required | `"yourwebsite.com"`                            |
+| `main_host`                      | Your origin server domain. It must serve HTTPS on port 443 with a certificate for this name, or for `main_host_hostname` if you set it                                                                     | Required | `"yourwebsite.com"`                            |
+| `main_host_hostname`             | The name your origin expects for its certificate, SNI and Host header, if it isn't `main_host`. Defaults to `main_host`                                                                         | Optional | `"yourwebsite.com"`                            |
 | `agent_script_download_path`     | Path for serving the JavaScript agent (API v3 Only)                                                                                                                                           | Optional | `"cc7bu2o8"`                                   |
 | `get_result_path`                | Path for identification requests (API v3 Only)                                                                                                                                                | Optional | `"sy5k3279"`                                   |
 | `dictionary_name`                | Name of the Fastly Dictionary for config values                                                                                                                                               | Optional | `"fingerprint_config"`                         |
@@ -174,7 +175,7 @@ v3 no longer configures the `fastly` provider itself. This lets you use the modu
 The plan destroys `module.fingerprint_fastly_vcl_integration.module.vcl_asset[0].null_resource.download_asset`, which only ran the old download script. It doesn't touch Fastly.
 It also creates `module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard`, which only runs on `terraform destroy`.
 v2 of the module downloaded the VCL template only once, so the plan may also update the VCL in your Fastly service to the newest v2.x.y release.
-The `Main Host` backend is updated in place to connect to `main_host` over HTTPS.
+The `Main Host` backend is updated in place to connect to `main_host` over HTTPS, with `main_host` as the Host header. v2 forwarded the integration domain as the Host header instead. If your origin expects another name, set `main_host_hostname` before you apply.
 With `manage_fastly_dictionary_items = true`, the plan shows the dictionary items as updated, but hides their values (`items = (sensitive value)`). It doesn't list the items it removes, so check the dictionary in Fastly before you apply (step 5).
 
 The same steps work for v1.0.x of the module.

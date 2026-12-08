@@ -11,6 +11,8 @@ terraform {
 
 locals {
   use_custom_vcl = var.custom_vcl != null
+  # The name the origin expects for its certificate, SNI and Host header
+  main_host_hostname = coalesce(var.main_host_hostname, var.main_host)
   # Read from the service, so outputs built from it wait for the service
   service_domain = one(fastly_service_vcl.fingerprint_integration.domain).name
   selected_dictionary = {
@@ -37,15 +39,16 @@ resource "fastly_service_vcl" "fingerprint_integration" {
     name = var.integration_domain
   }
 
-  # Requests outside integration_path go to your origin over TLS, with the origin's own Host header
+  # Requests outside integration_path go to your origin over TLS. The Host header is always set, so a
+  # Fastly-hosted origin doesn't route the request back into this service
   backend {
     address           = var.main_host
     name              = "Main Host"
     port              = 443
     use_ssl           = true
-    ssl_cert_hostname = var.main_host
-    ssl_sni_hostname  = var.main_host
-    override_host     = var.main_host
+    ssl_cert_hostname = local.main_host_hostname
+    ssl_sni_hostname  = local.main_host_hostname
+    override_host     = local.main_host_hostname
   }
 
   dictionary {
