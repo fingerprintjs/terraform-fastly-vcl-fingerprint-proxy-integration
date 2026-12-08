@@ -174,11 +174,11 @@ v3 no longer configures the `fastly` provider itself. This lets you use the modu
 
 The plan destroys `module.fingerprint_fastly_vcl_integration.module.vcl_asset[0].null_resource.download_asset`, which only ran the old download script. It doesn't touch Fastly.
 It also creates `module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard`, which only runs on `terraform destroy`.
-v2 of the module downloaded the VCL template only once, so the plan may also update the VCL in your Fastly service to the newest v2.x.y release.
-The `Main Host` backend is updated in place to connect to `main_host` over HTTPS, with `main_host` as the Host header. v2 forwarded the integration domain as the Host header instead. If your origin expects another name, set `main_host_hostname` before you apply.
+v1 and v2 of the module downloaded the VCL template only once, so the plan may also update the VCL in your Fastly service to the newest v2.x.y release.
+The `Main Host` backend is updated in place to connect to `main_host` over HTTPS, with `main_host` as the Host header. v1 and v2 forwarded the integration domain as the Host header instead. If your origin expects another name, set `main_host_hostname` before you apply.
 With `manage_fastly_dictionary_items = true`, the plan shows the dictionary items as updated, but hides their values (`items = (sensitive value)`). It doesn't list the items it removes, so check the dictionary in Fastly before you apply (step 5).
 
-The same steps work for v1.0.x of the module.
+To upgrade from v1.0.0, follow the same steps. You don't need to upgrade to v2 first. Keep `agent_script_download_path` and `get_result_path` in the module block: v3 makes them optional, but your JavaScript agent still uses them.
 
 ## Removing the integration
 
