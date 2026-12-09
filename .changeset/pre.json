@@ -9,6 +9,10 @@
     "force-destroy-variable",
     "github-token",
     "http-asset-download",
+    "input-checks",
+    "main-host-hostname",
+    "main-host-tls",
+    "manage-dictionary-items",
     "outputs"
   ]
 }
