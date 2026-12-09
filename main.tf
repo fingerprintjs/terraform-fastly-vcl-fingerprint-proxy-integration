@@ -11,6 +11,8 @@ terraform {
 
 locals {
   use_custom_vcl = var.custom_vcl != null
+  # The name the origin expects for its certificate, SNI and Host header
+  main_host_hostname = coalesce(var.main_host_hostname, var.main_host)
   # Read from the service, so outputs built from it wait for the service
   service_domain = one(fastly_service_vcl.fingerprint_integration.domain).name
   selected_dictionary = {
@@ -37,10 +39,16 @@ resource "fastly_service_vcl" "fingerprint_integration" {
     name = var.integration_domain
   }
 
+  # Requests outside integration_path go to your origin over TLS. The Host header is always set, so a
+  # Fastly-hosted origin doesn't route the request back into this service
   backend {
-    address = var.main_host
-    name    = "Main Host"
-    port    = 443
+    address           = var.main_host
+    name              = "Main Host"
+    port              = 443
+    use_ssl           = true
+    ssl_cert_hostname = local.main_host_hostname
+    ssl_sni_hostname  = local.main_host_hostname
+    override_host     = local.main_host_hostname
   }
 
   dictionary {
@@ -79,7 +87,7 @@ resource "terraform_data" "destroy_guard" {
 
   provisioner "local-exec" {
     when    = destroy
-    command = self.input ? "exit 0" : "echo force_destroy is false, so the Fastly service and its dictionary items are kept && exit 1"
+    command = self.input ? "exit 0" : "echo 'force_destroy is false, so the Fastly service and its dictionary items are kept. If you set force_destroy = true, run terraform apply first.' >&2 && exit 1"
   }
 
   depends_on = [fastly_service_dictionary_items.fingerprint_integration_dictionary_items]
