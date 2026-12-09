@@ -1,3 +1,24 @@
+## 3.0.0-rc.1
+
+### Major Changes
+
+- The `Main Host` backend connects to `main_host` over TLS and sends `main_host` as the Host header. v1 and v2 sent plain HTTP to port 443 with the integration domain as the Host header, so requests outside `integration_path` got a 503, or looped back into the same service when the origin was behind Fastly. Your origin now needs a valid certificate for `main_host`. If it routes on the Host header or expects another name, set `main_host_hostname`. The next apply updates the `Main Host` backend in place. ([821911a](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/821911a0a387e14fa3535db116dd217e4e319a19))
+- `manage_fastly_dictionary_items` now defaults to `true`, so changes to `proxy_secret`, `integration_path`, `agent_script_download_path` and `get_result_path` are applied. Before, the default ignored every change after the first apply. Dictionary items added outside Terraform are removed on the next apply. To keep the old behaviour, set `manage_fastly_dictionary_items = false`. ([2b0c2ca](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/2b0c2caf02075c2e5b88c57f0b1f0764f7ea132d))
+
+### Minor Changes
+
+- Add the optional `main_host_hostname` variable. Set it when your origin expects another name than `main_host` for its TLS certificate, SNI and Host header, for example when `main_host` is `origin.yourwebsite.com` but the origin serves `yourwebsite.com`. It defaults to `main_host`. ([41d36b5](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/41d36b5d894c92f74ea53e3876e91d3f1af3583b))
+
+### Patch Changes
+
+- Check inputs at plan time and make the error messages clearer:
+
+  - A value with a scheme or path, like `https://metrics.yourwebsite.com`, in `integration_domain` or `main_host` fails before Fastly rejects it.
+  - An empty `custom_vcl` fails the plan.
+  - The `integration_name` error message mentions dashes.
+  - When GitHub rate-limits the template lookup, the error says to set `github_token` or pin `asset_version`.
+  - When the destroy guard stops a destroy after you set `force_destroy = true`, the error says to run `terraform apply` first. ([1f2c18d](https://github.com/fingerprintjs/terraform-fastly-vcl-fingerprint-proxy-integration/commit/1f2c18d88a6151c1420d2b875ff581345439437a))
+
 ## 3.0.0-rc.0
 
 ### Major Changes
