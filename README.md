@@ -170,7 +170,8 @@ v3 no longer configures the `fastly` provider itself. This lets you use the modu
 3. Remove `download_asset` from the module block if you set it, with any value. If it was `false`, pass your VCL file with `custom_vcl = { content = file("PATH_TO_YOUR_VCL_FILE") }` instead.
 4. If you set `asset_version`, use `"latest"` or a v2.x.y release tag. Other values are rejected.
 5. v3 manages the dictionary items by default (`manage_fastly_dictionary_items = true`). If you changed items in the Fastly web interface, for example to rotate the proxy secret, put the current values in the module block first, or set `manage_fastly_dictionary_items = false` to keep managing them in Fastly. Otherwise the apply writes the module values back and removes items that the module doesn't set.
-6. Run `terraform init -upgrade`, then `terraform plan`.
+6. Set `version = "~> 3.0"` in the module block.
+7. Run `terraform init`, then `terraform plan`. You don't need `-upgrade`: changing `version` is enough, and `-upgrade` would also update every other provider in your configuration.
 
 The plan destroys `module.fingerprint_fastly_vcl_integration.module.vcl_asset[0].null_resource.download_asset`, which only ran the old download script. It doesn't touch Fastly.
 It also creates `module.fingerprint_fastly_vcl_integration.terraform_data.destroy_guard`, which only runs on `terraform destroy`.
