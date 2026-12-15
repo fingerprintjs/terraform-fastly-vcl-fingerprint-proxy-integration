@@ -9,7 +9,6 @@
     "force-destroy-variable",
     "github-token",
     "http-asset-download",
-    "http-provider-cap",
     "input-checks",
     "main-host-hostname",
     "main-host-tls",
